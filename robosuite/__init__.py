@@ -12,6 +12,9 @@ from robosuite.environments.manipulation.two_arm_lift import TwoArmLift
 from robosuite.environments.manipulation.two_arm_peg_in_hole import TwoArmPegInHole
 from robosuite.environments.manipulation.two_arm_handover import TwoArmHandover
 from robosuite.environments.manipulation.two_arm_transport import TwoArmTransport
+from robosuite.environments.manipulation.two_cans import TwoCans
+from robosuite.environments.manipulation.pick_place_two_cans import PickPlaceTwoCans
+from robosuite.environments.manipulation.lift_two_cubes import LiftTwoCubes
 
 from robosuite.environments import ALL_ENVIRONMENTS
 from robosuite.controllers import (
