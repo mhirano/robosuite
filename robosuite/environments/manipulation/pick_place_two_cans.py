@@ -33,9 +33,9 @@ class PickPlaceTwoCans(PickPlace):
     def __init__(
         self,
         robots,
-        can1_x_range=(-0.15, -0.05),
+        can1_x_range=(-0.25, -0.15),
         can1_y_range=(-0.05, 0.05),
-        can2_x_range=(0.05, 0.15),
+        can2_x_range=(-0.05, 0.05),
         can2_y_range=(-0.05, 0.05),
         **kwargs,
     ):
