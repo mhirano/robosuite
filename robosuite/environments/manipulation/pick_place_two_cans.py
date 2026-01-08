@@ -21,30 +21,19 @@ class PickPlaceTwoCans(PickPlace):
     Diffusion Policyの多峰性評価用に設計されており、
     ロボットが2つのCanのどちらかをピックする状況を作成する。
 
+    元のPickPlace環境と同じ配置制約（bin1全体）を使用し、
+    2つのCanは衝突しないようにランダムに配置される。
+
     Args:
         robots (str or list of str): ロボット指定（例: "Panda"）
-        can1_x_range (tuple): Can1のX座標範囲 (default: (-0.15, -0.05))
-        can1_y_range (tuple): Can1のY座標範囲 (default: (-0.05, 0.05))
-        can2_x_range (tuple): Can2のX座標範囲 (default: (0.05, 0.15))
-        can2_y_range (tuple): Can2のY座標範囲 (default: (-0.05, 0.05))
         **kwargs: PickPlaceに渡す追加引数
     """
 
     def __init__(
         self,
         robots,
-        can1_x_range=(-0.25, -0.15),
-        can1_y_range=(-0.05, 0.05),
-        can2_x_range=(-0.05, 0.05),
-        can2_y_range=(-0.05, 0.05),
         **kwargs,
     ):
-        # Can配置範囲を保存
-        self.can1_x_range = can1_x_range
-        self.can1_y_range = can1_y_range
-        self.can2_x_range = can2_x_range
-        self.can2_y_range = can2_y_range
-
         # single_object_mode=0で全オブジェクトモード
         # 後で不要なオブジェクトを除外する
         super().__init__(
@@ -74,33 +63,24 @@ class PickPlaceTwoCans(PickPlace):
 
     def _get_placement_initializer(self):
         """
-        2つのCanを別々の領域に配置するためのサンプラーを設定.
+        2つのCanをbin1内に配置するためのサンプラーを設定.
+
+        元のPickPlace環境と同じ配置制約を使用し、
+        ensure_valid_placement=Trueで衝突回避を行う。
         """
         self.placement_initializer = SequentialCompositeSampler(name="ObjectSampler")
 
-        # Can1のサンプラー（左側）
-        self.placement_initializer.append_sampler(
-            sampler=UniformRandomSampler(
-                name="Can1Sampler",
-                mujoco_objects=self.can1,
-                x_range=self.can1_x_range,
-                y_range=self.can1_y_range,
-                rotation=self.z_rotation,
-                rotation_axis="z",
-                ensure_object_boundary_in_range=True,
-                ensure_valid_placement=True,
-                reference_pos=self.bin1_pos,
-                z_offset=self.z_offset,
-            )
-        )
+        # bin1の範囲を計算（元のPickPlace環境と同じ）
+        bin_x_half = self.model.mujoco_arena.table_full_size[0] / 2 - 0.05
+        bin_y_half = self.model.mujoco_arena.table_full_size[1] / 2 - 0.05
 
-        # Can2のサンプラー（右側）
+        # 両方のCanを同じサンプラーで配置（衝突回避が有効）
         self.placement_initializer.append_sampler(
             sampler=UniformRandomSampler(
-                name="Can2Sampler",
-                mujoco_objects=self.can2,
-                x_range=self.can2_x_range,
-                y_range=self.can2_y_range,
+                name="TwoCansSampler",
+                mujoco_objects=self.objects,  # [can1, can2]
+                x_range=[-bin_x_half, bin_x_half],
+                y_range=[-bin_y_half, bin_y_half],
                 rotation=self.z_rotation,
                 rotation_axis="z",
                 ensure_object_boundary_in_range=True,
